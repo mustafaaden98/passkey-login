@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import './App.css'
 import webauthnService from './services/webauthn'
+import { diagnoseWebAuthn } from './utils/webauthn-diagnostics'
 
 function App() {
   const [email, setEmail] = useState('')
@@ -11,6 +12,14 @@ function App() {
   const [showPasskeyOptions, setShowPasskeyOptions] = useState(false)
   const [message, setMessage] = useState('')
   const [messageType, setMessageType] = useState<'success' | 'error' | ''>('')
+
+  // Run diagnostics on mount (only in development)
+  useEffect(() => {
+    if (import.meta.env.DEV) {
+      console.log('🔍 Running WebAuthn diagnostics...');
+      diagnoseWebAuthn();
+    }
+  }, []);
 
   // Check WebAuthn support and existing passkeys on component mount
   useEffect(() => {

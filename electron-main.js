@@ -8,6 +8,20 @@ const path = require('path');
  * This configuration ensures that passkeys work correctly in your Electron app
  */
 
+// ⭐ CRITICAL: Enable experimental features for WebAuthn
+// MUST BE BEFORE app.on('ready') or any other app events!
+app.commandLine.appendSwitch('enable-experimental-web-platform-features');
+app.commandLine.appendSwitch('enable-features', 'WebAuthenticationTouchIdAuthenticator');
+
+// Additional switches for macOS Touch ID support
+if (process.platform === 'darwin') {
+  app.commandLine.appendSwitch('enable-features', 'WebAuthenticationGetAssertionFeaturePolicy');
+}
+
+console.log('✅ Electron configured for WebAuthn/Passkey support');
+console.log('Platform:', process.platform);
+console.log('Electron version:', process.versions.electron);
+
 let mainWindow;
 
 function createWindow() {
@@ -43,6 +57,12 @@ function createWindow() {
   } else {
     mainWindow.loadFile(path.join(__dirname, 'dist', 'index.html'));
   }
+
+  // Log when page is loaded to verify WebAuthn setup
+  mainWindow.webContents.on('did-finish-load', () => {
+    console.log('✅ Page loaded, WebAuthn should be available');
+    console.log('Check DevTools console for WebAuthn diagnostics');
+  });
 
   // CRITICAL: Configure session for WebAuthn
   session.defaultSession.webRequest.onBeforeSendHeaders((details, callback) => {
@@ -91,10 +111,3 @@ app.on('activate', () => {
     createWindow();
   }
 });
-
-// CRITICAL: Enable experimental features for WebAuthn
-app.commandLine.appendSwitch('enable-experimental-web-platform-features');
-app.commandLine.appendSwitch('enable-features', 'WebAuthenticationTouchIdAuthenticator');
-
-console.log('Electron app configured for WebAuthn/Passkey support');
-
